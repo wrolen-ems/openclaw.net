@@ -7,7 +7,7 @@ using System.Text.Json;
 using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Models;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// WebSocket channel adapter — the primary control plane for companion apps.
@@ -68,11 +68,11 @@ public sealed class WebSocketChannel : IChannelAdapter
 
     public string ChannelId => "websocket";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask; // Kestrel manages the listener
 
-    public async Task HandleConnectionAsync(WebSocket ws, string clientId, IPAddress? remoteIp, CancellationToken ct)
+    public async Task HandleConnectionAsync(WebSocket ws, string clientId, IPAddress remoteIp, CancellationToken ct)
     {
         if (!TryAddConnection(clientId, ws, remoteIp, out var state))
         {
@@ -173,7 +173,7 @@ public sealed class WebSocketChannel : IChannelAdapter
         await SendPayloadAsync(recipientId: null, state, payload, ct);
     }
 
-    private async ValueTask SendPayloadAsync(string? recipientId, ConnectionState state, byte[] payload, CancellationToken ct)
+    private async ValueTask SendPayloadAsync(string recipientId, ConnectionState state, byte[] payload, CancellationToken ct)
     {
         if (!TryReserveSend(state))
             return;
@@ -226,7 +226,7 @@ public sealed class WebSocketChannel : IChannelAdapter
     /// For raw-text clients, use <see cref="SendAsync"/> with the complete message.
     /// </summary>
     public async ValueTask SendStreamEventAsync(
-        string recipientId, string envelopeType, string? text, string? inReplyToMessageId, CancellationToken ct)
+        string recipientId, string envelopeType, string text, string inReplyToMessageId, CancellationToken ct)
     {
         if (!_connections.TryGetValue(recipientId, out var state))
             return;
@@ -268,7 +268,7 @@ public sealed class WebSocketChannel : IChannelAdapter
         Interlocked.Exchange(ref _connectionCount, 0);
     }
 
-    internal bool TryAddConnectionForTest(string clientId, WebSocket ws, IPAddress? remoteIp, bool useJsonEnvelope)
+    internal bool TryAddConnectionForTest(string clientId, WebSocket ws, IPAddress remoteIp, bool useJsonEnvelope)
     {
         if (!TryAddConnection(clientId, ws, remoteIp, out var state))
             return false;
@@ -283,7 +283,7 @@ public sealed class WebSocketChannel : IChannelAdapter
             RemoveConnection(clientId, state);
     }
 
-    private bool TryAddConnection(string clientId, WebSocket ws, IPAddress? remoteIp, out ConnectionState state)
+    private bool TryAddConnection(string clientId, WebSocket ws, IPAddress remoteIp, out ConnectionState state)
     {
         state = null!;
 
@@ -346,7 +346,7 @@ public sealed class WebSocketChannel : IChannelAdapter
 
     private static void CompleteSendReservation(ConnectionState state)
     {
-        SemaphoreSlim? sendLockToDispose = null;
+        SemaphoreSlim sendLockToDispose = null;
         lock (state.LifecycleGate)
         {
             state.SendReservations--;
@@ -365,7 +365,7 @@ public sealed class WebSocketChannel : IChannelAdapter
 
     private static void DisposeSendLockIfSafe(ConnectionState state, bool removed)
     {
-        SemaphoreSlim? sendLockToDispose = null;
+        SemaphoreSlim sendLockToDispose = null;
         lock (state.LifecycleGate)
         {
             if (removed)
@@ -384,11 +384,11 @@ public sealed class WebSocketChannel : IChannelAdapter
         }
     }
 
-    private async Task<string?> ReceiveFullTextMessageAsync(WebSocket ws, CancellationToken ct)
+    private async Task<string> ReceiveFullTextMessageAsync(WebSocket ws, CancellationToken ct)
     {
         var buffer = ArrayPool<byte>.Shared.Rent(8192);
         var total = 0;
-        WebSocketMessageType? messageType = null;
+        WebSocketMessageType messageType = null;
 
         try
         {
@@ -463,13 +463,13 @@ public sealed class WebSocketChannel : IChannelAdapter
 
     private sealed record ParsedWsInbound(
         bool IsEnvelope,
-        string? Type,
-        string? Text,
-        string? SessionId,
-        string? MessageId,
-        string? ReplyToMessageId,
-        string? ApprovalId,
-        bool? Approved);
+        string Type,
+        string Text,
+        string SessionId,
+        string MessageId,
+        string ReplyToMessageId,
+        string ApprovalId,
+        bool Approved);
 
     private static ParsedWsInbound TryParseClientEnvelope(string payload)
     {

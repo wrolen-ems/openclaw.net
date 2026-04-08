@@ -8,7 +8,7 @@ using OpenClaw.Core.Http;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for the Telegram Bot API using raw HTTP webhooks.
@@ -35,7 +35,7 @@ public sealed class TelegramChannel : IChannelAdapter
     public string ChannelType => "telegram";
     public string ChannelId => "telegram";
 #pragma warning disable CS0067 // Event is never used
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 #pragma warning restore CS0067
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
@@ -99,7 +99,7 @@ public sealed class TelegramChannel : IChannelAdapter
         _logger.LogInformation("Sent Telegram message to {ChatId}", chatId);
     }
 
-    private async Task SendPhotoAsync(long chatId, string photo, string? caption, CancellationToken ct)
+    private async Task SendPhotoAsync(long chatId, string photo, string caption, CancellationToken ct)
     {
         var url = $"https://api.telegram.org/bot{_botToken}/sendPhoto";
         var payload = new TelegramPhotoPayload
@@ -143,5 +143,5 @@ public sealed class TelegramPhotoPayload
     public required string Photo { get; set; }
 
     [JsonPropertyName("caption")]
-    public string? Caption { get; set; }
+    public string Caption { get; set; }
 }

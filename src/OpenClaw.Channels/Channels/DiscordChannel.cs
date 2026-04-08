@@ -11,7 +11,7 @@ using OpenClaw.Core.Http;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for the Discord Bot API.
@@ -30,22 +30,22 @@ public sealed class DiscordChannel : IChannelAdapter
     private readonly HttpClient _http;
     private readonly ILogger<DiscordChannel> _logger;
     private readonly string _botToken;
-    private readonly string? _applicationId;
+    private readonly string _applicationId;
     private readonly bool _ownsHttp;
 
-    private ClientWebSocket? _gateway;
-    private CancellationTokenSource? _cts;
-    private Task? _receiveLoop;
-    private int? _lastSequence;
-    private string? _sessionId;
-    private string? _resumeGatewayUrl;
+    private ClientWebSocket _gateway;
+    private CancellationTokenSource _cts;
+    private Task _receiveLoop;
+    private int _lastSequence;
+    private string _sessionId;
+    private string _resumeGatewayUrl;
 
     public DiscordChannel(DiscordChannelConfig config, ILogger<DiscordChannel> logger)
         : this(config, logger, http: null)
     {
     }
 
-    public DiscordChannel(DiscordChannelConfig config, ILogger<DiscordChannel> logger, HttpClient? http)
+    public DiscordChannel(DiscordChannelConfig config, ILogger<DiscordChannel> logger, HttpClient http)
     {
         _config = config;
         _logger = logger;
@@ -61,7 +61,7 @@ public sealed class DiscordChannel : IChannelAdapter
     public string ChannelType => "discord";
     public string ChannelId => "discord";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public async Task StartAsync(CancellationToken ct)
     {
@@ -163,8 +163,8 @@ public sealed class DiscordChannel : IChannelAdapter
     private async Task ProcessGatewayMessagesAsync(CancellationToken ct)
     {
         var buffer = new ArrayBufferWriter<byte>(4096);
-        Task? heartbeatTask = null;
-        CancellationTokenSource? heartbeatCts = null;
+        Task heartbeatTask = null;
+        CancellationTokenSource heartbeatCts = null;
 
         try
         {
@@ -276,7 +276,7 @@ public sealed class DiscordChannel : IChannelAdapter
         await _gateway.SendAsync(bytes, WebSocketMessageType.Text, true, ct);
     }
 
-    private async Task HandleDispatchAsync(string? eventName, JsonElement data, CancellationToken ct)
+    private async Task HandleDispatchAsync(string eventName, JsonElement data, CancellationToken ct)
     {
         switch (eventName)
         {
@@ -340,7 +340,7 @@ public sealed class DiscordChannel : IChannelAdapter
         var isDm = guildId is null;
 
         // Session mapping
-        string? sessionId;
+        string sessionId;
         if (isThread && channelId is not null)
             sessionId = $"discord:thread:{channelId}";
         else if (isDm)
@@ -351,7 +351,7 @@ public sealed class DiscordChannel : IChannelAdapter
             sessionId = null;
 
         // Reply-to mapping
-        string? replyToId = null;
+        string replyToId = null;
         if (data.TryGetProperty("message_reference", out var msgRef) &&
             msgRef.TryGetProperty("message_id", out var refId))
             replyToId = refId.GetString();
@@ -419,61 +419,61 @@ public sealed class DiscordCreateMessageRequest
 public sealed class DiscordInteraction
 {
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string Id { get; set; }
 
     [JsonPropertyName("type")]
     public int Type { get; set; }
 
     [JsonPropertyName("data")]
-    public DiscordInteractionData? Data { get; set; }
+    public DiscordInteractionData Data { get; set; }
 
     [JsonPropertyName("guild_id")]
-    public string? GuildId { get; set; }
+    public string GuildId { get; set; }
 
     [JsonPropertyName("channel_id")]
-    public string? ChannelId { get; set; }
+    public string ChannelId { get; set; }
 
     [JsonPropertyName("member")]
-    public DiscordInteractionMember? Member { get; set; }
+    public DiscordInteractionMember Member { get; set; }
 
     [JsonPropertyName("user")]
-    public DiscordInteractionUser? User { get; set; }
+    public DiscordInteractionUser User { get; set; }
 
     [JsonPropertyName("token")]
-    public string? Token { get; set; }
+    public string Token { get; set; }
 }
 
 public sealed class DiscordInteractionData
 {
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string Name { get; set; }
 
     [JsonPropertyName("options")]
-    public DiscordInteractionOption[]? Options { get; set; }
+    public DiscordInteractionOption[] Options { get; set; }
 }
 
 public sealed class DiscordInteractionOption
 {
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string Name { get; set; }
 
     [JsonPropertyName("value")]
-    public JsonElement? Value { get; set; }
+    public JsonElement Value { get; set; }
 }
 
 public sealed class DiscordInteractionMember
 {
     [JsonPropertyName("user")]
-    public DiscordInteractionUser? User { get; set; }
+    public DiscordInteractionUser User { get; set; }
 }
 
 public sealed class DiscordInteractionUser
 {
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string Id { get; set; }
 
     [JsonPropertyName("username")]
-    public string? Username { get; set; }
+    public string Username { get; set; }
 }
 
 public sealed class DiscordInteractionResponse
@@ -482,13 +482,13 @@ public sealed class DiscordInteractionResponse
     public int Type { get; set; }
 
     [JsonPropertyName("data")]
-    public DiscordInteractionResponseData? Data { get; set; }
+    public DiscordInteractionResponseData Data { get; set; }
 }
 
 public sealed class DiscordInteractionResponseData
 {
     [JsonPropertyName("content")]
-    public string? Content { get; set; }
+    public string Content { get; set; }
 }
 
 [JsonSerializable(typeof(DiscordCreateMessageRequest))]

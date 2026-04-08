@@ -2,7 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using OpenClaw.Core.Models;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Clients;
 
 internal sealed class TwilioSmsClient
 {

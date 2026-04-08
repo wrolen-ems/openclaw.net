@@ -11,7 +11,7 @@ using OpenClaw.Core.Http;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// Channel adapter for Microsoft Teams via the Azure Bot Framework REST API.
@@ -27,7 +27,7 @@ public sealed class TeamsChannel : IChannelAdapter
     private readonly string _appPassword;
     private readonly string _tenantId;
 
-    private string? _cachedToken;
+    private string _cachedToken;
     private DateTimeOffset _tokenExpiry;
     private readonly SemaphoreSlim _tokenGate = new(1, 1);
 
@@ -55,7 +55,7 @@ public sealed class TeamsChannel : IChannelAdapter
     public string ChannelId => "teams";
 
 #pragma warning disable CS0067
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 #pragma warning restore CS0067
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
@@ -135,6 +135,66 @@ public sealed class TeamsChannel : IChannelAdapter
         return ValueTask.CompletedTask;
     }
 
+    /// <summary>
+    /// Parses and returns graphQl token response
+    /// </summary>
+    /// <param name="http"></param>
+    /// <param name="tenantId"></param>
+    /// <param name="clientId"></param>
+    /// <param name="clientSecret"></param>
+    /// <returns></returns>
+    public async Task<string> GetGraphTokenAsync(HttpClient http, string tenantId, string clientId, string clientSecret)
+    {
+        var tokenUrl = $"https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/token";
+
+        var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "client_credentials",
+            ["client_id"] = clientId,
+            ["client_secret"] = clientSecret,
+            ["scope"] = "https://graph.microsoft.com/.default"
+        });
+
+        var response = await http.PostAsync(tokenUrl, content);
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return json.GetProperty("access_token").GetString()!;
+    }
+
+    /// <summary>
+    /// Query user groups from graph endpoint. 
+    /// format url with userid
+    /// handles request and response
+    /// returns users groups
+    /// </summary>
+    /// <param name="http"></param>
+    /// <param name="graphToken"></param>
+    /// <param name="userId"></param>
+    /// <returns></returns>
+    public async Task<List<string>> GetUserGroupsAsync(HttpClient http, string graphToken, string userId)
+    {
+        var url = $"https://graph.microsoft.com/v1.0/users/{userId}/memberOf?$select=id";
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", graphToken);
+
+        using var response = await http.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        var groups = new List<string>();
+
+        foreach (var item in json.GetProperty("value").EnumerateArray())
+        {
+            if (item.TryGetProperty("id", out var id))
+                groups.Add(id.GetString()!);
+        }
+
+        return groups;
+    }
+
     private async Task<string> GetTokenAsync(CancellationToken ct)
     {
         if (_cachedToken is not null && DateTimeOffset.UtcNow < _tokenExpiry.AddMinutes(-5))
@@ -204,148 +264,6 @@ public sealed class TeamsChannel : IChannelAdapter
 
         return chunks;
     }
-}
-
-// ── Models ──────────────────────────────────────────────
-
-public sealed class TeamsConversationReference
-{
-    public required string ServiceUrl { get; init; }
-    public required string ConversationId { get; init; }
-    public string? UserId { get; init; }
-    public string? TenantId { get; init; }
-    public string? ConversationType { get; init; }
-}
-
-public sealed class TeamsOutboundActivity
-{
-    [JsonPropertyName("type")]
-    public required string Type { get; set; }
-
-    [JsonPropertyName("text")]
-    public required string Text { get; set; }
-
-    [JsonPropertyName("from")]
-    public TeamsAccount? From { get; set; }
-
-    [JsonPropertyName("conversation")]
-    public TeamsConversationAccount? Conversation { get; set; }
-
-    [JsonPropertyName("recipient")]
-    public TeamsAccount? Recipient { get; set; }
-
-    [JsonPropertyName("replyToId")]
-    public string? ReplyToId { get; set; }
-}
-
-public sealed class TeamsAccount
-{
-    [JsonPropertyName("id")]
-    public required string Id { get; set; }
-
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
-}
-
-public sealed class TeamsConversationAccount
-{
-    [JsonPropertyName("id")]
-    public required string Id { get; set; }
-}
-
-public sealed class TeamsTokenResponse
-{
-    [JsonPropertyName("access_token")]
-    public string? AccessToken { get; set; }
-
-    [JsonPropertyName("expires_in")]
-    public int ExpiresIn { get; set; }
-
-    [JsonPropertyName("token_type")]
-    public string? TokenType { get; set; }
-}
-
-// ── Inbound Activity Models (for webhook parsing) ──────
-
-public sealed class TeamsInboundActivity
-{
-    [JsonPropertyName("type")]
-    public string? Type { get; set; }
-
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    [JsonPropertyName("text")]
-    public string? Text { get; set; }
-
-    [JsonPropertyName("from")]
-    public TeamsActivityFrom? From { get; set; }
-
-    [JsonPropertyName("conversation")]
-    public TeamsActivityConversation? Conversation { get; set; }
-
-    [JsonPropertyName("channelId")]
-    public string? ActivityChannelId { get; set; }
-
-    [JsonPropertyName("serviceUrl")]
-    public string? ServiceUrl { get; set; }
-
-    [JsonPropertyName("entities")]
-    public TeamsActivityEntity[]? Entities { get; set; }
-
-    [JsonPropertyName("channelData")]
-    public JsonElement? ChannelData { get; set; }
-
-    [JsonPropertyName("replyToId")]
-    public string? ReplyToId { get; set; }
-}
-
-public sealed class TeamsActivityFrom
-{
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
-
-    [JsonPropertyName("aadObjectId")]
-    public string? AadObjectId { get; set; }
-}
-
-public sealed class TeamsActivityConversation
-{
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    [JsonPropertyName("conversationType")]
-    public string? ConversationType { get; set; }
-
-    [JsonPropertyName("tenantId")]
-    public string? TenantId { get; set; }
-
-    [JsonPropertyName("isGroup")]
-    public bool? IsGroup { get; set; }
-}
-
-public sealed class TeamsActivityEntity
-{
-    [JsonPropertyName("type")]
-    public string? Type { get; set; }
-
-    [JsonPropertyName("mentioned")]
-    public TeamsActivityMentioned? Mentioned { get; set; }
-
-    [JsonPropertyName("text")]
-    public string? Text { get; set; }
-}
-
-public sealed class TeamsActivityMentioned
-{
-    [JsonPropertyName("id")]
-    public string? Id { get; set; }
-
-    [JsonPropertyName("name")]
-    public string? Name { get; set; }
 }
 
 [JsonSerializable(typeof(TeamsOutboundActivity))]

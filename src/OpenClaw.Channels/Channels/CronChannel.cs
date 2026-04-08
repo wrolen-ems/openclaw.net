@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Models;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A simple channel adapter used as the default delivery sink for cron jobs when no other channel is specified.
@@ -24,7 +24,7 @@ public sealed class CronChannel : IChannelAdapter
     public string ChannelId => "cron";
 
 #pragma warning disable CS0067 // Event is never used
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 #pragma warning restore CS0067
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;

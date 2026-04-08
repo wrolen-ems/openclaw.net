@@ -6,7 +6,7 @@ using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for a WhatsApp bridge (e.g. whatsmeow proxy).
@@ -32,7 +32,7 @@ public sealed class WhatsAppBridgeChannel : IChannelAdapter
     public string ChannelType => "whatsapp-bridge";
     public string ChannelId => "whatsapp";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
 
@@ -98,7 +98,7 @@ public sealed class WhatsAppBridgeSendPayload
     public required string Text { get; set; }
 
     [JsonPropertyName("reply_to_message_id")]
-    public string? ReplyToMessageId { get; set; }
+    public string ReplyToMessageId { get; set; }
 }
 
 public sealed class WhatsAppBridgeInboundPayload
@@ -110,10 +110,10 @@ public sealed class WhatsAppBridgeInboundPayload
     public required string Text { get; set; }
 
     [JsonPropertyName("sender_name")]
-    public string? SenderName { get; set; }
+    public string SenderName { get; set; }
 
     [JsonPropertyName("message_id")]
-    public string? MessageId { get; set; }
+    public string MessageId { get; set; }
 }
 
 [JsonSerializable(typeof(WhatsAppBridgeSendPayload))]

@@ -10,7 +10,7 @@ using OpenClaw.Core.Models;
 using OpenClaw.Core.Plugins;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 public sealed class EmailChannel : IChannelAdapter
 {
@@ -25,7 +25,7 @@ public sealed class EmailChannel : IChannelAdapter
 
     public string ChannelId => "email";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public async Task StartAsync(CancellationToken ct)
     {
@@ -144,7 +144,7 @@ public sealed class EmailChannel : IChannelAdapter
                     SenderId = sender?.Address ?? message.From.ToString(),
                     SenderName = sender?.Name,
                     Subject = message.Subject,
-                    Text = string.IsNullOrWhiteSpace(body) ? (message.Subject ?? string.Empty) : body,
+                    Text = string.IsNullOrWhiteSpace(body) ? message.Subject ?? string.Empty : body,
                     MessageId = string.IsNullOrWhiteSpace(message.MessageId) ? uid.Id.ToString() : message.MessageId,
                     Type = "email",
                     ReceivedAt = message.Date == DateTimeOffset.MinValue ? DateTimeOffset.UtcNow : message.Date

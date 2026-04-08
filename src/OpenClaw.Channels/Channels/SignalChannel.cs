@@ -8,7 +8,7 @@ using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for Signal messaging via signald or signal-cli bridge.
@@ -20,8 +20,8 @@ public sealed class SignalChannel : IChannelAdapter
     private readonly ILogger<SignalChannel> _logger;
     private readonly string _accountNumber;
 
-    private CancellationTokenSource? _cts;
-    private Task? _receiveLoop;
+    private CancellationTokenSource _cts;
+    private Task _receiveLoop;
 
     public SignalChannel(SignalChannelConfig config, ILogger<SignalChannel> logger)
     {
@@ -35,7 +35,7 @@ public sealed class SignalChannel : IChannelAdapter
     public string ChannelType => "signal";
     public string ChannelId => "signal";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public Task StartAsync(CancellationToken ct)
     {

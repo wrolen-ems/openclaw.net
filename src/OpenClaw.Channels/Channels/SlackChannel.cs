@@ -10,7 +10,7 @@ using OpenClaw.Core.Http;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for the Slack Web API.
@@ -36,7 +36,7 @@ public sealed partial class SlackChannel : IChannelAdapter
     public string ChannelType => "slack";
     public string ChannelId => "slack";
 #pragma warning disable CS0067 // Event is never used
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 #pragma warning restore CS0067
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
@@ -125,55 +125,55 @@ public sealed class SlackPostMessageRequest
 
     [JsonPropertyName("thread_ts")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? ThreadTs { get; set; }
+    public string ThreadTs { get; set; }
 }
 
 public sealed class SlackEventWrapper
 {
     [JsonPropertyName("type")]
-    public string? Type { get; set; }
+    public string Type { get; set; }
 
     [JsonPropertyName("challenge")]
-    public string? Challenge { get; set; }
+    public string Challenge { get; set; }
 
     [JsonPropertyName("team_id")]
-    public string? TeamId { get; set; }
+    public string TeamId { get; set; }
 
     [JsonPropertyName("event")]
-    public SlackEvent? Event { get; set; }
+    public SlackEvent Event { get; set; }
 
     [JsonPropertyName("event_id")]
-    public string? EventId { get; set; }
+    public string EventId { get; set; }
 }
 
 public sealed class SlackEvent
 {
     [JsonPropertyName("type")]
-    public string? Type { get; set; }
+    public string Type { get; set; }
 
     [JsonPropertyName("subtype")]
-    public string? Subtype { get; set; }
+    public string Subtype { get; set; }
 
     [JsonPropertyName("user")]
-    public string? User { get; set; }
+    public string User { get; set; }
 
     [JsonPropertyName("bot_id")]
-    public string? BotId { get; set; }
+    public string BotId { get; set; }
 
     [JsonPropertyName("text")]
-    public string? Text { get; set; }
+    public string Text { get; set; }
 
     [JsonPropertyName("channel")]
-    public string? Channel { get; set; }
+    public string Channel { get; set; }
 
     [JsonPropertyName("channel_type")]
-    public string? ChannelType { get; set; }
+    public string ChannelType { get; set; }
 
     [JsonPropertyName("ts")]
-    public string? Ts { get; set; }
+    public string Ts { get; set; }
 
     [JsonPropertyName("thread_ts")]
-    public string? ThreadTs { get; set; }
+    public string ThreadTs { get; set; }
 }
 
 [JsonSerializable(typeof(SlackPostMessageRequest))]

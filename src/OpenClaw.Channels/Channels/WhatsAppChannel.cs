@@ -6,7 +6,7 @@ using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Models;
 using OpenClaw.Core.Security;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 /// <summary>
 /// A channel adapter for the official WhatsApp Business Cloud API (Meta).
@@ -33,7 +33,7 @@ public sealed class WhatsAppChannel : IChannelAdapter
     public string ChannelType => "whatsapp";
     public string ChannelId => "whatsapp";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
 
@@ -95,7 +95,7 @@ public sealed class WhatsAppSendPayload
     public string RecipientType { get; set; } = "individual";
 
     [JsonPropertyName("context")]
-    public WhatsAppContextObj? Context { get; set; }
+    public WhatsAppContextObj Context { get; set; }
 
     [JsonPropertyName("to")]
     public required string To { get; set; }
@@ -130,71 +130,71 @@ public partial class WhatsAppJsonContext : JsonSerializerContext;
 public sealed class WhatsAppInboundPayload
 {
     [JsonPropertyName("object")]
-    public string? Object { get; set; }
+    public string Object { get; set; }
 
     [JsonPropertyName("entry")]
-    public WhatsAppEntry[]? Entry { get; set; }
+    public WhatsAppEntry[] Entry { get; set; }
 }
 
 public sealed class WhatsAppEntry
 {
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string Id { get; set; }
 
     [JsonPropertyName("changes")]
-    public WhatsAppChange[]? Changes { get; set; }
+    public WhatsAppChange[] Changes { get; set; }
 }
 
 public sealed class WhatsAppChange
 {
     [JsonPropertyName("value")]
-    public WhatsAppValue? Value { get; set; }
+    public WhatsAppValue Value { get; set; }
 
     [JsonPropertyName("field")]
-    public string? Field { get; set; }
+    public string Field { get; set; }
 }
 
 public sealed class WhatsAppValue
 {
     [JsonPropertyName("messaging_product")]
-    public string? MessagingProduct { get; set; }
+    public string MessagingProduct { get; set; }
 
     [JsonPropertyName("contacts")]
-    public WhatsAppContact[]? Contacts { get; set; }
+    public WhatsAppContact[] Contacts { get; set; }
 
     [JsonPropertyName("messages")]
-    public WhatsAppMessage[]? Messages { get; set; }
+    public WhatsAppMessage[] Messages { get; set; }
 }
 
 public sealed class WhatsAppContact
 {
     [JsonPropertyName("profile")]
-    public WhatsAppProfile? Profile { get; set; }
+    public WhatsAppProfile Profile { get; set; }
 
     [JsonPropertyName("wa_id")]
-    public string? WaId { get; set; }
+    public string WaId { get; set; }
 }
 
 public sealed class WhatsAppProfile
 {
     [JsonPropertyName("name")]
-    public string? Name { get; set; }
+    public string Name { get; set; }
 }
 
 public sealed class WhatsAppMessage
 {
     [JsonPropertyName("from")]
-    public string? From { get; set; }
+    public string From { get; set; }
 
     [JsonPropertyName("id")]
-    public string? Id { get; set; }
+    public string Id { get; set; }
 
     [JsonPropertyName("timestamp")]
-    public string? Timestamp { get; set; }
+    public string Timestamp { get; set; }
 
     [JsonPropertyName("type")]
-    public string? Type { get; set; }
+    public string Type { get; set; }
 
     [JsonPropertyName("text")]
-    public WhatsAppTextObj? Text { get; set; }
+    public WhatsAppTextObj Text { get; set; }
 }

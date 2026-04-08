@@ -1,9 +1,10 @@
 using System.Collections.Concurrent;
+using OpenClaw.Channels.Clients;
 using OpenClaw.Core.Abstractions;
 using OpenClaw.Core.Contacts;
 using OpenClaw.Core.Models;
 
-namespace OpenClaw.Channels;
+namespace OpenClaw.Channels.Channels;
 
 public sealed class TwilioSmsChannel : IChannelAdapter
 {
@@ -20,7 +21,7 @@ public sealed class TwilioSmsChannel : IChannelAdapter
 
     public string ChannelId => "sms";
 
-    public event Func<InboundMessage, CancellationToken, ValueTask>? OnMessageReceived;
+    public event Func<InboundMessage, CancellationToken, ValueTask> OnMessageReceived;
 
     public Task StartAsync(CancellationToken ct) => Task.CompletedTask;
 
